@@ -1,44 +1,86 @@
-Trip Service Kata
-=================
+# Trip Service Kata in Rust
 
-Kata for legacy code hands-on session. The objective is to test and refactor the legacy TripService class.
+Un exercice de refactoring pour pratiquer la séparation des responsabilités, la gestion des erreurs et les tests en Rust.
 
-The end result should be well-crafted code that express the domain.
+## Structure du Projet
 
-You can [watch the video](https://www.youtube.com/watch?v=_NnElPO5BU0) with my solution. Although quite long, I explain my whole thought process while writting tests, how I break dependencies, the reasons for refactoring and re-desining the code (tests and production code), and why certain steps are important. I also cover how often I commit and why I do it.
+```
+trip-service-kata/
+├── src/
+│   ├── trip.rs          # Définition de la structure `Trip`
+│   ├── trip_builder.rs  # Constructeur pour `Trip`
+│   ├── traits.rs        # Trait pour le dépôt flexible
+│   ├── repository.rs    # Implémentation du dépôt
+│   ├── error.rs         # Enum pour la gestion des erreurs
+│   ├── service.rs       # Logique métier
+│   └── lib.rs           # Déclaration des modules
+├── Cargo.toml           # Configuration du projet Rust
+└── README.md            # Documentation
+```
 
-The video is full of tips and tricks that can be used in any language.
+## Étapes du Refactoring
 
-## Business Rules
+### Étape 1 : Séparation des responsabilités
+- Création de `TripRepository` pour gérer le stockage.
+- `TripService` ne gère que la logique métier.
 
-Imagine a social networking website for travellers:
-- You need to be logged in to see the content
-- You need to be a friend to see someone else's trips
-- If you are not logged in, the code throws an exception
+### Étape 2 : Ajout de tests unitaires
+- Tests pour valider la logique métier et la gestion des erreurs.
 
+### Étape 3 : Utilisation de traits
+- `TripRepositoryTrait` permet une implémentation flexible du dépôt.
 
-## Exercise Rules
+### Étape 4 : Gestion des erreurs avec `TripError`
+- Utilisation d’un enum pour une gestion explicite des erreurs.
 
-- Our job is to write tests for the TripService class until we have 100% coverage
-- Once we have 100% coverage, we need to refactor and make the code better.
-- At the end of the refactoring, both tests and production code should clearly describe the business rules
+### Étape 5 : Utilisation de builders
+- `TripBuilder` assure la création de `Trip` toujours valides.
 
-## Exercise Constraints
+## Exemple d'Utilisation
 
-- We cannot manually change production code if not covered by tests, that means:
-    - We cannot type type of the TripService class while still not covered by tests
-- If we need to change the TripService class in order to test, you can do so using automated refactorings (via IDE)
-- We CANNOT change the public interface of TripService, that means:
-    - We cannot change its constructor
-    - We cannot change the method signature
-    - Both changes above might cause other classes to change, which is not desirable now
-- We CANNOT introduce state in the TripService
-    - TripService is stateless. Introducing state may cause multi-thread issues
+```rust
+use trip_service_kata::trip_builder::build_trip;
+use trip_service_kata::service::TripService;
 
-## Problem to solve
-Unit tests for TripService must not call the real UserSession and TripDAO. It should solely focus on the TripService. The real classes have dependencies on resources (HTTP session, database) that are not available at unit test level. Unit tests will break if involving the real collaborators.
+fn main() {
+    let mut service = TripService::new();
+    
+    // Ajouter un voyage avec le builder
+    let result = service.add_trip_from_builder(
+        build_trip()
+            .id(1)
+            .client_id(1)
+            .destination("Paris".to_string())
+            .cost(100.0),
+    );
+    
+    match result {
+        Ok(_) => println!("Voyage ajouté avec succès !"),
+        Err(e) => println!("Erreur : {}", e),
+    }
+    
+    // Récupérer un voyage
+    match service.get_trip_by_id(1) {
+        Ok(trip) => println!("Voyage trouvé : {:?}", trip),
+        Err(e) => println!("Erreur : {}", e),
+    }
+}
+```
 
-![image](https://user-images.githubusercontent.com/6353105/232825748-52649c10-eb15-40c2-bdf7-3cb42874980e.png)
+## Compilation et Tests
 
+Pour compiler et tester le projet :
 
-[Extracted rules from here](https://miro.com/app/board/uXjVOanLakQ=/)
+```bash
+cargo build
+cargo test
+```
+
+## Prochaines Étapes
+
+- **Intégration continue** : Ajout de GitHub Actions pour les tests automatiques.
+- **Version asynchrone** : Utilisation de `async`/`await` pour une version asynchrone.
+- **Mock du dépôt** : Remplacement de `TripRepository` par un mock pour les tests.
+
+---
+*Inspiré par les exercices de refactoring de Martin Fowler et les Coding Dojos.*
