@@ -87,13 +87,10 @@
                                         <include>org.craftedsw.tripservicekata.trip.TripService</include>
                                     </includes>
                                     <limits>
-                                        <!-- Les méthodes protected (seams) ne sont pas appelées
-                                             directement : elles sont surchargées par les doubles de test.
-                                             Seule la logique métier (getTripsByUser) est couverte à 100%. -->
                                         <limit>
                                             <counter>LINE</counter>
                                             <value>COVEREDRATIO</value>
-                                            <minimum>0.70</minimum>
+                                            <minimum>1.0</minimum>
                                         </limit>
                                         <limit>
                                             <counter>BRANCH</counter>

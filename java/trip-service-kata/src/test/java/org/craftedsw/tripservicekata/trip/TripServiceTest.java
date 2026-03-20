@@ -20,7 +20,7 @@ public class TripServiceTest {
 
     @Test
     void should_throw_when_user_is_not_logged_in() {
-        TripService service = tripServiceWith(GUEST);
+        TripService service = new TripService(() -> GUEST, user -> user.trips());
         assertThrows(UserNotLoggedInException.class, () -> service.getTripsByUser(ANOTHER_USER));
     }
 
@@ -29,7 +29,7 @@ public class TripServiceTest {
         User targetUser = new User();
         targetUser.addTrip(TRIP_TO_BALI);
 
-        TripService service = tripServiceWith(REGISTERED_USER);
+        TripService service = new TripService(() -> REGISTERED_USER, user -> user.trips());
         List<Trip> trips = service.getTripsByUser(targetUser);
 
         assertThat(trips, empty());
@@ -41,34 +41,9 @@ public class TripServiceTest {
         targetUser.addFriend(REGISTERED_USER);
         targetUser.addTrip(TRIP_TO_BALI);
 
-        TripService service = tripServiceReturningTripsFor(REGISTERED_USER, targetUser);
+        TripService service = new TripService(() -> REGISTERED_USER, user -> user.trips());
         List<Trip> trips = service.getTripsByUser(targetUser);
 
         assertThat(trips, contains(TRIP_TO_BALI));
-    }
-
-    // --- test doubles ---
-
-    private TripService tripServiceWith(User loggedUser) {
-        return new TripService() {
-            @Override
-            protected User getLoggedUser() {
-                return loggedUser;
-            }
-        };
-    }
-
-    private TripService tripServiceReturningTripsFor(User loggedUser, User targetUser) {
-        return new TripService() {
-            @Override
-            protected User getLoggedUser() {
-                return loggedUser;
-            }
-
-            @Override
-            protected List<Trip> findTripsByUser(User user) {
-                return user.trips();
-            }
-        };
     }
 }

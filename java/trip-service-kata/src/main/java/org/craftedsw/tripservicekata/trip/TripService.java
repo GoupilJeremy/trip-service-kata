@@ -5,26 +5,26 @@ import java.util.List;
 
 import org.craftedsw.tripservicekata.exception.UserNotLoggedInException;
 import org.craftedsw.tripservicekata.user.User;
-import org.craftedsw.tripservicekata.user.UserSession;
+import org.craftedsw.tripservicekata.user.UserProvider;
 
 public class TripService {
 
+	private final UserProvider userProvider;
+	private final TripRepository tripRepository;
+
+	public TripService(UserProvider userProvider, TripRepository tripRepository) {
+		this.userProvider = userProvider;
+		this.tripRepository = tripRepository;
+	}
+
 	public List<Trip> getTripsByUser(User user) throws UserNotLoggedInException {
-		User loggedUser = getLoggedUser();
+		User loggedUser = userProvider.getLoggedUser();
 		if (loggedUser == null) {
 			throw new UserNotLoggedInException();
 		}
 		return user.isFriendWith(loggedUser)
-				? findTripsByUser(user)
+				? tripRepository.findTripsByUser(user)
 				: new ArrayList<>();
-	}
-
-	protected User getLoggedUser() {
-		return UserSession.getInstance().getLoggedUser();
-	}
-
-	protected List<Trip> findTripsByUser(User user) {
-		return TripDAO.findTripsByUser(user);
 	}
 
 }
